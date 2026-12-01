@@ -25,7 +25,6 @@ st.set_page_config(page_title="Indiana forest fragmentation", layout="wide")
 st.title("Indiana forest fragmentation")
 
 
-# ========================= TAB 1: SAMPLE PLOTS =========================
 def showSamplePlots():
     # find the results CSVs made by main.py
     csvFiles = sorted(Path("indiana_frag_output").glob("fragmentation_metrics*.csv"))
@@ -56,7 +55,7 @@ def showSamplePlots():
 
     shown = df[df["plot_id"].isin(plots) & df["year"].between(yearRange[0], yearRange[1])]
 
-    # headline numbers: average across the chosen plots, first year vs last year
+    # headline numbers
     startMean = shown[shown["year"] == yearRange[0]][metric].mean()
     endMean = shown[shown["year"] == yearRange[1]][metric].mean()
     col1, col2, col3 = st.columns(3)
@@ -64,14 +63,14 @@ def showSamplePlots():
     col2.metric(f"Average in {yearRange[1]}", f"{endMean:.2f}", delta=f"{endMean - startMean:+.2f}")
     col3.metric("Plots shown", len(plots))
 
-    # line chart: one line per plot
+    # line chart
     st.subheader(f"{metricNames[metric]} by year")
     chartData = shown.pivot(index="year", columns="plot_id", values=metric)
-    chartData.index = chartData.index.astype(str)          # so years show as 1985, not 1,985
+    chartData.index = chartData.index.astype(str)          # so years show as 1985
     chartData.columns = [f"Plot {p}" for p in chartData.columns]
     st.line_chart(chartData)
 
-    # map of the plot centres, next to the data table
+    # map of the plot centres
     left, right = st.columns(2)
     with left:
         st.subheader("Plot locations")
@@ -81,13 +80,7 @@ def showSamplePlots():
         st.dataframe(shown[["plot_id", "year", metric]], hide_index=True)
 
 
-# ========================= TAB 2: DRAW AN AREA =========================
-# Proof of concept: the drawn shape is sent back to Python and shown.
-# Nothing is downloaded or calculated here.
 def showDrawArea():
-    st.write("Draw a polygon or rectangle on the map (tools on the left side of the map). "
-             "The shape's coordinates are sent back to Python and shown below.")
-
     drawMap = folium.Map(location=[39.8, -86.2], zoom_start=7)
     folium.TileLayer(
         tiles="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
@@ -108,9 +101,8 @@ def showDrawArea():
         st.info("No shape drawn yet.")
         return
 
-    # the shape arrives as GeoJSON: a list of [longitude, latitude] corners
     corners = drawing["geometry"]["coordinates"][0]
-    corners = corners[:-1]          # the last corner repeats the first one
+    corners = corners[:-1]         
 
     st.success(f"Shape received in Python: {len(corners)} corners.")
 
@@ -123,9 +115,6 @@ def showDrawArea():
     with right:
         st.subheader("Raw GeoJSON")
         st.json(drawing["geometry"])
-
-    st.caption("Next step (not done here): send this shape to Earth Engine, "
-               "download its NLCD pixels, and calculate the fragmentation metrics.")
 
 
 plotsTab, drawTab = st.tabs(["Sample plots", "Draw an area"])
