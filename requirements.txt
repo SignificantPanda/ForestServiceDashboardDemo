@@ -1,4 +1,10 @@
 streamlit
 pandas
+numpy
+scipy
+shapely
+pyproj
+altair
 folium
 streamlit-folium
+earthengine-api
