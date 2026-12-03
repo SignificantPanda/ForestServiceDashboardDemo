@@ -167,15 +167,25 @@ def chooseYears(yearChoice, yearsInData):
     return chosen
 
 
+def serviceAccountFromSecrets():
+    try:
+        if "gee_service_account_json" in st.secrets:
+            return json.loads(st.secrets["gee_service_account_json"])
+    except FileNotFoundError:
+        pass           
+    return None
+
+
 @st.cache_resource(show_spinner="Connecting to Earth Engine...")
 def connectToEarthEngine():
     import area_metrics
-    return area_metrics.connect(localProject)   
+    return area_metrics.connect(localProject, serviceAccountFromSecrets())
 
 
 @st.cache_data(ttl=1800, show_spinner="Loading forest layers from Earth Engine...")
 def forestLayerUrls():
     import area_metrics
+
     grid, yearsInData = connectToEarthEngine()
     firstYear, lastYear = yearsInData[0], yearsInData[-1]
     urls = area_metrics.mapLayerUrls(lastYear, firstYear, lastYear, coreLayerDepth)
