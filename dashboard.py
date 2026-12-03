@@ -260,7 +260,7 @@ def showDrawArea():
         return
 
     widthKm, heightKm = shapeSizeKm(drawn)
-    st.caption(f"Shape is about {widthKm:.1f} km wide and {heightKm:.1f} km tall.")
+    st.caption(f"Shape is {widthKm:.1f} km x {heightKm:.1f} km.")
     if widthKm > maxShapeKm or heightKm > maxShapeKm:
         st.warning(f"Keep it under {maxShapeKm} km x {maxShapeKm} km.")
         return
@@ -287,7 +287,7 @@ def showShapeResults(results, seconds):
     firstYear = results.iloc[0]
     since = f"since {int(firstYear['year'])}"
 
-    st.subheader(f"Fragmentation in {int(lastYear['year'])}")
+    st.subheader(f"Fragmentation Analysis")
     col1, col2, col3, col4 = st.columns(4)
     col1.metric("Forest cover", f"{lastYear['forest_pct']:.1f} %",
                 delta=f"{lastYear['forest_pct'] - firstYear['forest_pct']:+.1f} {since}")
