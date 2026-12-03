@@ -34,8 +34,8 @@ metricNames = {
     "core_pct_d3": "Core % of forest, 90 m edge",
 }
 
-st.set_page_config(page_title="Indiana forest fragmentation", layout="wide")
-st.title("Indiana forest fragmentation")
+st.set_page_config(page_title="Dashboard Demo", layout="wide")
+st.title("Dashboard Demo")
 
 
 def yAxisControls(values, key):
@@ -58,7 +58,7 @@ def yAxisControls(values, key):
         low = col3.number_input("Y-axis minimum", value=lowest, key=key + "Min")
         high = col4.number_input("Y-axis maximum", value=highest, key=key + "Max")
         if low >= high:
-            st.warning("The minimum must be smaller than the maximum. Showing the full data instead.")
+            st.warning("The minimum must be smaller than the maximum.")
             low, high = lowest, highest
         else:
             custom = True
@@ -73,7 +73,7 @@ def yAxisControls(values, key):
     firstTick = math.floor(low / step) if not custom else math.ceil(low / step)
     lastTick = math.ceil(high / step) if not custom else math.floor(high / step)
     if lastTick - firstTick > maxAxisLabels:
-        st.warning(f"That step would put more than {maxAxisLabels} labels on the axis. Using automatic labels instead.")
+        st.warning()
         if custom:
             return alt.Scale(domain=[low, high]), alt.Axis()
         return alt.Scale(zero=(choice == "Start at zero")), alt.Axis()
@@ -176,13 +176,13 @@ def serviceAccountFromSecrets():
     return None
 
 
-@st.cache_resource(show_spinner="Connecting to Earth Engine...")
+@st.cache_resource(show_spinner="Connecting to Earth Engine")
 def connectToEarthEngine():
     import area_metrics
     return area_metrics.connect(localProject, serviceAccountFromSecrets())
 
 
-@st.cache_data(ttl=1800, show_spinner="Loading forest layers from Earth Engine...")
+@st.cache_data(ttl=1800, show_spinner="Loading forest layers from Earth Engine")
 def forestLayerUrls():
     import area_metrics
 
@@ -192,7 +192,7 @@ def forestLayerUrls():
     return urls, firstYear, lastYear
 
 
-@st.cache_data(show_spinner="Asking Earth Engine for the pixels and calculating...")
+@st.cache_data(show_spinner="Calculating")
 def metricsForShape(shapeText, yearChoice):
     import area_metrics
 
@@ -219,7 +219,7 @@ def showDrawArea():
         try:
             layers = forestLayerUrls()
         except Exception as error:
-            st.warning(f"Could not load the forest layers ({error}). The map still works without them.")
+            st.warning(f"Could not load the forest layers ({error}).")
 
     drawMap = folium.Map(location=[39.8, -86.2], zoom_start=7)
     folium.TileLayer(
@@ -247,12 +247,6 @@ def showDrawArea():
     mapResult = st_folium(drawMap, height=500, use_container_width=True,
                           returned_objects=["last_active_drawing"], key="drawMap")
 
-    if layers:
-        st.caption("Layers: green = forest; in the core vs edge layer, dark green = core and orange = edge; "
-                   "red = forest lost; blue = forest gained. Turn layers on and off with the layer button "
-                   "in the map's top right corner. The layers are pictures for looking at; "
-                   "the numbers below come from the 30 m pixels.")
-
     drawing = None
     if mapResult:
         drawing = mapResult.get("last_active_drawing")
@@ -262,17 +256,16 @@ def showDrawArea():
 
     drawn = shape(drawing["geometry"])
     if drawn.geom_type != "Polygon" or not drawn.is_valid:
-        st.warning("That shape crosses over itself. Draw it again without crossing lines.")
+        st.warning("Invalid Shape")
         return
 
     widthKm, heightKm = shapeSizeKm(drawn)
     st.caption(f"Shape is about {widthKm:.1f} km wide and {heightKm:.1f} km tall.")
     if widthKm > maxShapeKm or heightKm > maxShapeKm:
-        st.warning(f"That shape is too big. Keep it under {maxShapeKm} km wide and tall.")
+        st.warning(f"Keep it under {maxShapeKm} km x {maxShapeKm} km.")
         return
 
-    yearChoice = st.radio("Years to calculate", yearChoices, horizontal=True,
-                          help="Fewer years means a smaller request to Earth Engine, so a faster answer.")
+    yearChoice = st.radio("Years to calculate", yearChoices, horizontal=True)
 
     shapeText = json.dumps(drawing["geometry"], sort_keys=True)
     if st.button("Calculate", type="primary"):
