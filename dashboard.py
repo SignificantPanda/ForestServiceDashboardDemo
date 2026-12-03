@@ -297,9 +297,6 @@ def showShapeResults(results, seconds):
                 delta=f"{lastYear['edge_density_m_ha'] - firstYear['edge_density_m_ha']:+.1f}", delta_color="off")
     col4.metric("Core forest (90 m edge)", f"{lastYear['core_area_ha_d3']:.1f} ha",
                 delta=f"{lastYear['core_area_ha_d3'] - firstYear['core_area_ha_d3']:+.1f}")
-    st.caption(f"Area analysed: {lastYear['landscape_area_ha']:.0f} ha. "
-               f"Small arrows show the change {since}. "
-               f"Calculated in {seconds:.1f} seconds for {len(results)} year(s).")
 
     available = [m for m in metricNames if m in results.columns]
     metric = st.selectbox("Metric over time", available, format_func=lambda m: metricNames[m],
