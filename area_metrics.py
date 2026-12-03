@@ -22,8 +22,14 @@ timeoutSeconds = 120  #timeout
 retries = 2
 
 
-def connect(project):
-    ee.Initialize(project=project)
+def connect(project, serviceAccountInfo=None):
+    if serviceAccountInfo:
+        from google.oauth2 import service_account
+        credentials = service_account.Credentials.from_service_account_info(
+            serviceAccountInfo, scopes=["https://www.googleapis.com/auth/earthengine"])
+        ee.Initialize(credentials, project=serviceAccountInfo["project_id"])
+    else:
+        ee.Initialize(project=project)
     ee.data.setDeadline(timeoutSeconds * 1000)
 
     nlcd = ee.ImageCollection(NLCDDATA)
