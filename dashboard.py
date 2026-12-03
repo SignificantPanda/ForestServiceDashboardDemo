@@ -169,14 +169,13 @@ def chooseYears(yearChoice, yearsInData):
 
 @st.cache_resource(show_spinner="Connecting to Earth Engine...")
 def connectToEarthEngine():
-    import ForestServiceDashboardDemo.area_metrics as area_metrics          
+    import area_metrics
     return area_metrics.connect(localProject)   
 
 
 @st.cache_data(ttl=1800, show_spinner="Loading forest layers from Earth Engine...")
 def forestLayerUrls():
-    import ForestServiceDashboardDemo.area_metrics as area_metrics
-
+    import area_metrics
     grid, yearsInData = connectToEarthEngine()
     firstYear, lastYear = yearsInData[0], yearsInData[-1]
     urls = area_metrics.mapLayerUrls(lastYear, firstYear, lastYear, coreLayerDepth)
@@ -185,7 +184,7 @@ def forestLayerUrls():
 
 @st.cache_data(show_spinner="Asking Earth Engine for the pixels and calculating...")
 def metricsForShape(shapeText, yearChoice):
-    import ForestServiceDashboardDemo.area_metrics as area_metrics
+    import area_metrics
 
     startTime = time.perf_counter()
     grid, yearsInData = connectToEarthEngine()
